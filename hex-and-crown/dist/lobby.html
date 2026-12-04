@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10171c">
+<meta name="description" content="Choose a chess match in Hex &amp; Crown.">
+<title>Match Lobby | Hex &amp; Crown</title>
+<link rel="stylesheet" href="landing.css">
+<link rel="stylesheet" href="lobby.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script defer src="install.js"></script>
+</head>
+<body class="lobby">
+<header class="top">
+  <div class="shell nav">
+    <a class="brand" href="./"><span aria-hidden="true">&#9822;</span> Hex <i>&amp;</i> Crown</a>
+    <a class="lobby-rules" href="./#rules">How to play</a>
+  </div>
+</header>
+<main class="lobby-main">
+  <div class="shell">
+    <h1>Match lobby</h1>
+    <div class="lobby-layout">
+      <section class="lobby-feature" aria-labelledby="lobby-feature-title">
+        <div class="lobby-art" aria-hidden="true">
+          <div class="lobby-stage">
+            <div class="lobby-board">
+              <span class="lobby-piece lobby-king" data-symbol="&#9818;">&#9818;</span>
+              <span class="lobby-piece lobby-knight" data-symbol="&#9822;">&#9822;</span>
+            </div>
+          </div>
+        </div>
+        <div class="lobby-feature-copy">
+          <h2 id="lobby-feature-title">Enter the arena</h2>
+          <p>Choose an opponent, then set your clock and move hints.</p>
+        </div>
+      </section>
+      <form class="lobby-form" action="play.html" method="get">
+        <fieldset>
+          <legend>Choose your opponent</legend>
+          <label class="lobby-mode">
+            <input type="radio" name="opponent" value="local" checked>
+            <span><strong>Play with a friend</strong><small>Share this device.</small></span>
+          </label>
+          <label class="lobby-mode">
+            <input type="radio" name="opponent" value="cpu">
+            <span><strong>Play the computer</strong><small>Play a solo match as White.</small></span>
+          </label>
+        </fieldset>
+        <details class="lobby-customize">
+          <summary>Customize match</summary>
+          <label>Time control
+            <select name="pace">
+              <option value="3">3 min</option>
+              <option value="5" selected>5 min</option>
+              <option value="10">10 min</option>
+            </select>
+          </label>
+          <label>Board colors
+            <select name="theme">
+              <option value="teal">Teal</option>
+              <option value="walnut">Walnut</option>
+              <option value="slate">Slate blue</option>
+            </select>
+          </label>
+          <label>Piece style
+            <select name="pieces">
+              <option value="solid">Solid</option>
+              <option value="classic">Classic</option>
+            </select>
+          </label>
+        </details>
+        <button class="button" type="submit">Continue to match setup</button>
+      </form>
+    </div>
+  </div>
+</main>
+</body>
+</html>

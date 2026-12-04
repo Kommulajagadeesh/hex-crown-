@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d1017">
+<meta name="description" content="Play timed chess duels.">
+<title>Hex & Crown — Chess Arena</title>
+<link rel="stylesheet" href="arena.css">
+<script defer src="rules.js"></script>
+<script defer src="arena.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script defer src="install.js"></script>
+</head>
+<body>
+<header class="top"><div class="top-inner"><a class="brand" href="./"><span class="crest" aria-hidden="true">♞</span><span>Hex <i>&</i> Crown</span></a></div></header>
+<main>
+<div class="intro"><div><p class="eyebrow">CHESS</p><h1>The Arena</h1><p>Play a timed chess match.</p></div><div class="board-actions"><button class="quiet" id="flip">↻ &nbsp; Flip board</button><button class="quiet" type="button" id="fullscreen">Fullscreen</button><span id="fullscreen-status" role="status"></span></div></div>
+<div class="layout">
+<section class="table" aria-label="Chess arena">
+<div id="black-seat" class="seat"><div><strong id="black-name">Black</strong></div><time id="black-clock">05:00</time></div>
+<div id="board" class="board" aria-label="Chessboard"></div>
+<div id="white-seat" class="seat"><div><strong>White</strong></div><time id="white-clock">05:00</time></div>
+</section>
+<aside>
+<section class="panel setup"><h2>Match setup</h2><a class="lobby-link" href="lobby.html">Back to lobby</a>
+<label class="move-hints"><input type="checkbox" id="show-legal-moves" checked> Show legal moves</label>
+<button class="primary" id="start">Start match</button></section>
+<section class="panel history"><div class="panel-heading"><h2>Move history</h2><button class="text-button" id="resign" disabled>Resign</button></div><ol id="moves"></ol></section>
+</aside>
+</div>
+<p id="status" role="status">Start a match to play.</p>
+</main>
+<dialog id="victory" aria-labelledby="victory-title" aria-describedby="victory-detail">
+  <div class="victory-confetti" aria-hidden="true"></div>
+  <div class="victory-content">
+    <div class="victory-crown" aria-hidden="true">&#9819;</div>
+    <h2 id="victory-title"></h2>
+    <p id="victory-detail"></p>
+    <form method="dialog"><button class="quiet" autofocus>Back to board</button></form>
+  </div>
+</dialog>
+<dialog id="promotion" aria-labelledby="promotion-title">
+  <h2 id="promotion-title">Promote pawn</h2>
+  <form method="dialog">
+    <button value="q" aria-label="Queen" title="Queen">&#9819;</button>
+    <button value="r" aria-label="Rook" title="Rook">&#9820;</button>
+    <button value="b" aria-label="Bishop" title="Bishop">&#9821;</button>
+    <button value="n" aria-label="Knight" title="Knight">&#9822;</button>
+  </form>
+</dialog>
+</body></html>
