@@ -88,6 +88,43 @@
 .lobby-mode { display: flex; gap: 12px; align-items: center; padding: 16px 12px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
 .lobby-mode + .lobby-mode { margin-top: 10px; }
 .lobby-mode:has(:checked) { border-color: var(--gold); background: #f2bc7610; }
+.lobby-level { margin-top: 10px; }
+.lobby-form:not(:has(input[name="opponent"][value="cpu"]:checked)) .lobby-level { display: none; }
+.lobby-level-title { display: block; margin-bottom: 6px; color: var(--muted); font-size: .875rem; }
+.lobby-levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.lobby-levels label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: .9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lobby-levels label:has(:checked) { border-color: var(--gold); background: #f2bc7610; color: var(--gold); }
+.lobby-levels input { accent-color: var(--gold); margin: 0; }
+.lobby-room { margin-top: 10px; }
+.lobby-form:not(:has(input[name="opponent"][value="room"]:checked)) .lobby-room { display: none; }
+.lobby-roles { grid-template-columns: repeat(2, 1fr); }
+.lobby-code-field { display: block; margin-top: 10px; color: var(--muted); font-size: .875rem; }
+.lobby-code-field[hidden] { display: none; }
+.lobby-code-field input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #10171c;
+  color: #f9efdd;
+  font: inherit;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.lobby-code-field input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .lobby-mode input { accent-color: var(--gold); margin: 0; }
 .lobby-mode small { display: block; margin-top: 4px; color: var(--muted); font-size: .875rem; }
 .lobby-form .button { width: 100%; font: inherit; font-weight: 750; white-space: normal; cursor: pointer; }

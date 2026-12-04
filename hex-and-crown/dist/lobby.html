@@ -48,6 +48,27 @@
             <input type="radio" name="opponent" value="cpu">
             <span><strong>Play the computer</strong><small>Play a solo match as White.</small></span>
           </label>
+          <div class="lobby-level" id="cpu-level">
+            <span class="lobby-level-title">Difficulty</span>
+            <div class="lobby-levels" role="radiogroup" aria-label="Computer difficulty">
+              <label><input type="radio" name="level" value="easy" disabled><span>Easy</span></label>
+              <label><input type="radio" name="level" value="medium" checked disabled><span>Medium</span></label>
+              <label><input type="radio" name="level" value="hard" disabled><span>Hard</span></label>
+            </div>
+          </div>
+          <label class="lobby-mode">
+            <input type="radio" name="opponent" value="room">
+            <span><strong>Custom room</strong><small>Create a room or paste a code to play across devices.</small></span>
+          </label>
+          <div class="lobby-room" id="room-options">
+            <div class="lobby-levels lobby-roles" role="radiogroup" aria-label="Room option">
+              <label><input type="radio" name="role" value="host" checked disabled><span>Create room</span></label>
+              <label><input type="radio" name="role" value="join" disabled><span>Join room</span></label>
+            </div>
+            <label class="lobby-code-field" id="join-code-wrap">Room code
+              <input type="text" name="room" id="room-code-input" placeholder="Paste room code (e.g. K7M4P2)" maxlength="120" autocomplete="off" autocapitalize="characters" disabled>
+            </label>
+          </div>
         </fieldset>
         <details class="lobby-customize">
           <summary>Customize match</summary>
@@ -71,11 +92,47 @@
               <option value="classic">Classic</option>
             </select>
           </label>
+          <label>Move hints
+            <select name="hints">
+              <option value="on" selected>Show legal moves</option>
+              <option value="off">Hide legal moves</option>
+            </select>
+          </label>
         </details>
-        <button class="button" type="submit">Continue to match setup</button>
+        <button class="button" type="submit">Enter the arena</button>
       </form>
     </div>
   </div>
 </main>
+<script>
+(() => {
+  const form = document.querySelector('.lobby-form');
+  const levels = form.querySelectorAll('input[name="level"]');
+  const roles = form.querySelectorAll('input[name="role"]');
+  const codeWrap = document.getElementById('join-code-wrap');
+  const codeInput = document.getElementById('room-code-input');
+  const submitBtn = form.querySelector('button[type="submit"]');
+  const sync = () => {
+    const opponent = form.querySelector('input[name="opponent"]:checked')?.value;
+    const isCpu = opponent === 'cpu';
+    const isRoom = opponent === 'room';
+    const isJoin = isRoom && form.querySelector('input[name="role"]:checked')?.value === 'join';
+    levels.forEach(input => { input.disabled = !isCpu; });
+    roles.forEach(input => { input.disabled = !isRoom; });
+    codeWrap.hidden = !isJoin;
+    codeInput.disabled = !isJoin;
+    codeInput.required = isJoin;
+    submitBtn.textContent = isRoom ? (isJoin ? 'Join room' : 'Create room') : 'Enter the arena';
+  };
+  form.addEventListener('change', sync);
+  form.addEventListener('submit', () => {
+    if (codeInput.disabled) return;
+    const raw = codeInput.value.trim();
+    const match = raw.match(/[?&]room=([a-z0-9]+)/i);
+    codeInput.value = (match ? match[1] : raw).replace(/[^a-z0-9]/gi, '').toUpperCase().slice(0, 12);
+  });
+  sync();
+})();
+</script>
 </body>
 </html>
