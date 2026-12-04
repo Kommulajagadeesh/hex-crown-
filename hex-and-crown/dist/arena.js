@@ -83,8 +83,8 @@ function render() {
     button.setAttribute('aria-label', coordinate + (piece ? ', ' + sideName(piece.side) + ' ' + names[piece.type] : ', empty') +
       (checked ? ', in check' : ''));
     button.setAttribute('aria-pressed', String(index === selection));
-    const symbols = board.dataset.pieceStyle === 'classic' && piece?.side === 'w' ? outlinedGlyph : glyph;
-    button.innerHTML = piece ? '<span aria-hidden="true" class="piece ' + piece.side + '">' + symbols[piece.type] + '</span>' : '';
+    button.innerHTML = piece ? '<span aria-hidden="true" class="piece ' + piece.side + '">' +
+      ChessPieces.svg(piece.type, piece.side, board.dataset.pieceStyle) + '</span>' : '';
   }
   get('black-seat').style.order = flipped ? 2 : 0;
   board.style.order = 1;
@@ -104,9 +104,8 @@ function choose(index) {
   if (move?.promotion) {
     pending = move;
     promotion.dataset.side = game.turn;
-    const symbols = board.dataset.pieceStyle === 'classic' && game.turn === 'w' ? outlinedGlyph : glyph;
     for (const button of promotion.querySelectorAll('button')) {
-      button.textContent = symbols[button.value];
+      button.innerHTML = ChessPieces.svg(button.value, game.turn, board.dataset.pieceStyle);
     }
     promotion.returnValue = '';
     promotion.showModal();
@@ -507,7 +506,8 @@ if (mode === 'room') {
   get('white-name').textContent = role === 'host' ? 'White (You)' : 'White · Opponent';
   get('black-name').textContent = role === 'join' ? 'Black (You)' : 'Black · Opponent';
   initRoom();
+  render();
 } else {
   get('black-name').textContent = mode === 'cpu' ? 'Black · Computer (' + levelLabels[level] + ')' : 'Black';
+  resetMatch();
 }
-render();

@@ -1,15 +1,15 @@
 const prefix = 'hex-and-crown:';
-const cacheName = prefix + 'v19';
+const cacheName = prefix + 'v24';
 const files = [
   './index.html', './play.html', './landing.css', './landing.js',
   './lobby.html', './lobby.css',
-  './arena.css', './arena.js', './rules.js', './install.js',
+  './arena.css', './arena.js', './pieces.js', './rules.js', './install.js',
   './manifest.webmanifest', './icon-192.png', './icon-512.png'
 ];
 const scope = self.registration.scope;
 const assets = new Set(files.map(file => new URL(file, scope).href));
 
-self.addEventListener('install', event => {
+self.addEventListener('install', event => {/*  */
   event.waitUntil(
     caches.open(cacheName).then(cache => cache.addAll(files)).then(() => self.skipWaiting())
   );
