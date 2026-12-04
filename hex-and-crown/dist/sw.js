@@ -1,5 +1,5 @@
 const prefix = 'hex-and-crown:';
-const cacheName = prefix + 'v12';
+const cacheName = prefix + 'v15';
 const files = [
   './index.html', './play.html', './landing.css', './landing.js',
   './lobby.html', './lobby.css',
@@ -10,7 +10,9 @@ const scope = self.registration.scope;
 const assets = new Set(files.map(file => new URL(file, scope).href));
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files)));
+  event.waitUntil(
+    caches.open(cacheName).then(cache => cache.addAll(files)).then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', event => {

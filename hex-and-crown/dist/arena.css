@@ -12,47 +12,6 @@ aside{display:grid;gap:14px}.panel{padding:16px;background:var(--panel);border:1
 #fullscreen-status:not(:empty) { flex-basis: 100%; text-align: right; color: var(--muted); }
 .layout, .layout > * { min-width: 0; }
 
-@media (min-width: 761px) and (min-height: 600px) {
-  :root:not(:fullscreen) body {
-    height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-
-  :root:not(:fullscreen) main {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-height: 0;
-    width: 100%;
-    max-width: 1180px;
-    padding-block: 12px;
-  }
-
-  :root:not(:fullscreen) .intro { margin-bottom: 10px; }
-  :root:not(:fullscreen) #status { margin-block: 10px 0; }
-
-  :root:not(:fullscreen) .layout {
-    flex: 1;
-    min-height: 0;
-    align-items: stretch;
-  }
-
-  :root:not(:fullscreen) .table { min-height: 0; max-width: 670px; container-type: size; }
-  :root:not(:fullscreen) .seat { padding-block: 6px; }
-  :root:not(:fullscreen) .board {
-    align-self: center;
-    width: min(100%, calc(100cqh - 124px));
-    flex: none;
-  }
-
-  :root:not(:fullscreen) aside {
-    min-height: 0;
-    overflow: auto;
-    align-content: start;
-  }
-}
 .move-hints{display:flex;align-items:center;gap:8px;margin:0 0 13px;color:var(--muted);font-size:.875rem}.move-hints input{margin:0;accent-color:var(--accent)}
 #victory {
   position: fixed;
@@ -164,4 +123,109 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .seat { transition: none; }
   .capture-effect { animation: none; }
+}
+@media (min-width: 761px) {
+  :root,
+  body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .top-inner { padding-block: clamp(8px, 1.4dvh, 14px); }
+
+  main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    max-width: 1220px;
+    padding-block: clamp(8px, 1.5dvh, 14px);
+    overflow: hidden;
+  }
+
+  .intro { margin-bottom: clamp(6px, 1.2dvh, 12px); }
+  .intro h1 { font-size: clamp(1.75rem, 4.5dvh, 3.5rem); }
+  .intro p:last-child { margin-top: clamp(2px, .8dvh, 8px); }
+  #status { margin-block: clamp(6px, 1dvh, 10px) 0; text-align: center; }
+
+  .layout {
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: clamp(170px, 17vw, 225px) minmax(0, 1fr) clamp(170px, 17vw, 225px);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  .table {
+    grid-column: 2;
+    grid-row: 1;
+    height: 100%;
+    min-height: 0;
+    max-width: 670px;
+    margin-inline: auto;
+    container-type: size;
+    justify-content: center;
+  }
+
+  .seat { padding-block: 6px; }
+  .board {
+    align-self: center;
+    width: min(100%, calc(100cqh - 116px));
+    flex: none;
+  }
+
+  aside { display: contents; }
+
+  .panel {
+    padding: 12px;
+    font-size: .875rem;
+  }
+
+  .panel h2 { font-size: 1.05rem; }
+
+  .panel.setup {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+  }
+
+  .lobby-link { margin-top: 6px; font-size: .8rem; }
+  .move-hints { margin: 8px 0 10px; font-size: .8rem; }
+  .primary { padding: 8px 10px; font-size: .875rem; }
+
+  .panel.history {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: center;
+    width: 100%;
+    min-height: 0;
+    max-height: min(290px, 55dvh);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panel.history .text-button {
+    padding: 3px 8px;
+    font-size: .78rem;
+  }
+
+  #moves {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    overflow: auto;
+    margin-top: 8px;
+    padding-left: 20px;
+    font-size: .8rem;
+  }
+
+  #moves:empty:before { margin-left: -20px; }
 }
