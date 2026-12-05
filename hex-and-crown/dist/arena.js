@@ -12,7 +12,7 @@ const rawLevel = matchOptions.get('level');
 const level = ['easy', 'medium', 'hard'].includes(rawLevel) ? rawLevel : 'medium';
 const levelLabels = {easy: 'Easy', medium: 'Medium', hard: 'Hard'};
 const pace = Number(matchOptions.get('pace'));
-let matchTime = ([3, 5, 10].includes(pace) ? pace : 5) * 60000;
+let matchTime = ([3, 5, 10].includes(pace) ? pace : 10) * 60000;
 const rawRoom = (matchOptions.get('room') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
 function makeRoomCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -30,6 +30,7 @@ const outlinedGlyph = {k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'};
 const names = {k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'};
 const sideName = side => side === 'w' ? 'White' : 'Black';
 let game = Rules.create();
+let captured = {w: [], b: []};
 let clock = {w:matchTime,b:matchTime};
 let active = false;
 let flipped = mode === 'room' && role === 'join';
@@ -57,6 +58,24 @@ function turnMessage() {
 function botTurn() { return mode === 'cpu' && game.turn === 'b'; }
 function available() {
   return active && !botTurn() && !pending && (mode !== 'room' || (roomConnected && game.turn === mySide));
+}
+const pieceRank = {q:5,r:4,b:3,n:2,p:1};
+const piecePoints = {q:9,r:5,b:3,n:3,p:1};
+function renderCaptured() {
+  const style = board.dataset.pieceStyle;
+  const sortTypes = list => list.slice().sort((a, b) => pieceRank[b] - pieceRank[a]);
+  const fillList = (id, types, side) => {
+    get(id).innerHTML = sortTypes(types).map(type =>
+      '<span class="captured-chip" title="' + sideName(side) + ' ' + names[type] + '">' +
+      ChessPieces.svg(type, side, style) + '</span>'
+    ).join('');
+  };
+  fillList('captured-by-w', captured.b, 'b');
+  fillList('captured-by-b', captured.w, 'w');
+  const scoreW = captured.b.reduce((sum, type) => sum + piecePoints[type], 0);
+  const scoreB = captured.w.reduce((sum, type) => sum + piecePoints[type], 0);
+  get('adv-w').textContent = scoreW > scoreB ? '+' + (scoreW - scoreB) : '';
+  get('adv-b').textContent = scoreB > scoreW ? '+' + (scoreB - scoreW) : '';
 }
 function renderClocks() {
   for (const [side,id] of [['w','white'],['b','black']]) {
@@ -96,6 +115,7 @@ function render() {
   get('resign').disabled = mode === 'room' ? !(active && roomConnected && !pending) : !available();
   get('start').disabled = mode === 'room' && !roomConnected;
   get('start').textContent = active ? 'Restart match' : 'Start match';
+  renderCaptured();
   renderClocks();
 }
 function choose(index) {
@@ -131,6 +151,7 @@ function celebrate(winner, reason) {
     piece.style.animationDuration = 2.2 + Math.random() * 1.6 + 's';
     return piece;
   }));
+  get('play-again').hidden = mode === 'room' && !roomConnected;
   victory.showModal();
 }
 function finish(message, winner, reason) {
@@ -168,7 +189,7 @@ function animateMove(move, captureAt) {
     destination.querySelector('.piece').animate([
       {transform: 'translate(' + (origin.left - end.left) + 'px, ' + (origin.top - end.top) + 'px)'},
       {transform: 'translate(0, 0)'}
-    ], {duration: 240, easing: 'cubic-bezier(.2,.75,.3,1)'});
+    ], {duration: 420, easing: 'cubic-bezier(.2,.75,.3,1)'});
   }
   if (captureAt !== null) {
     const effect = document.createElement('span');
@@ -180,7 +201,9 @@ function animateMove(move, captureAt) {
 }
 function applyAndRecordMove(move, promote) {
   const target = move.captureAt ?? move.to;
-  const captureAt = game.board[target] ? target : null;
+  const capturedPiece = game.board[target];
+  const captureAt = capturedPiece ? target : null;
+  if (capturedPiece) captured[capturedPiece.side].push(capturedPiece.type);
   const entry = document.createElement('li');
   entry.textContent = sideName(game.turn) + ' · ' + Rules.apply(game,move,promote);
   get('moves').append(entry);
@@ -196,92 +219,167 @@ function commit(move, promote) {
   if (!tick()) return;
   if (mode === 'room' && roomConn?.open) roomConn.send({type: 'move', move, promote, clock});
   applyAndRecordMove(move, promote);
-  if (botTurn()) botTimer = setTimeout(playBot,450);
+  if (botTurn()) botTimer = setTimeout(playBot, 800);
 }
 const botValues = {p:100,n:320,b:330,r:500,q:900,k:20000};
+const botTables = {
+  p:[0,0,0,0,0,0,0,0,50,50,50,50,50,50,50,50,12,14,22,32,32,22,14,12,5,6,12,28,28,12,6,5,0,0,4,26,26,4,0,0,5,-5,-10,0,0,-10,-5,5,6,12,12,-24,-24,12,12,6,0,0,0,0,0,0,0,0],
+  n:[-50,-40,-30,-30,-30,-30,-40,-50,-40,-20,0,0,0,0,-20,-40,-30,0,12,16,16,12,0,-30,-30,5,16,22,22,16,5,-30,-30,0,16,22,22,16,0,-30,-30,5,12,16,16,12,5,-30,-40,-20,0,5,5,0,-20,-40,-50,-40,-30,-30,-30,-30,-40,-50],
+  b:[-20,-10,-10,-10,-10,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,8,12,12,8,0,-10,-10,6,6,12,12,6,6,-10,-10,0,12,12,12,12,0,-10,-10,10,10,10,10,10,10,-10,-10,5,0,0,0,0,5,-10,-20,-10,-10,-10,-10,-10,-10,-20],
+  r:[0,0,0,0,0,0,0,0,8,14,14,14,14,14,14,8,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,0,0,0,10,10,0,0,0],
+  q:[-20,-10,-10,-5,-5,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,5,5,5,0,-10,-5,0,5,5,5,5,0,-5,0,0,5,5,5,5,0,-5,-10,5,5,5,5,5,0,-10,-10,0,5,0,0,0,0,-10,-20,-10,-10,-5,-5,-10,-10,-20],
+  k:[-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-20,-30,-30,-40,-40,-30,-30,-20,-10,-20,-20,-20,-20,-20,-20,-10,20,20,0,0,0,0,20,20,20,34,12,0,0,12,34,20],
+  ke:[-40,-30,-20,-10,-10,-20,-30,-40,-30,-10,0,10,10,0,-10,-30,-20,0,15,25,25,15,0,-20,-10,10,25,35,35,25,10,-10,-10,10,25,35,35,25,10,-10,-20,0,15,25,25,15,0,-20,-30,-10,0,10,10,0,-10,-30,-40,-30,-20,-10,-10,-20,-30,-40]
+};
 function evaluateBoard(board) {
-  let score = 0;
+  let score = 0, wMat = 0, bMat = 0, wBishops = 0, bBishops = 0;
+  let wKing = -1, bKing = -1;
   for (let index = 0; index < 64; index++) {
     const piece = board[index];
     if (!piece) continue;
-    const row = Math.floor(index / 8);
-    const col = index % 8;
-    const sign = piece.side === 'b' ? 1 : -1;
-    let value = botValues[piece.type];
-    if (row >= 3 && row <= 4 && col >= 3 && col <= 4) value += 18;
-    else if (row >= 2 && row <= 5 && col >= 2 && col <= 5) value += 7;
-    if (piece.type === 'p') value += (piece.side === 'b' ? row - 1 : 6 - row) * 8;
-    if ((piece.type === 'n' || piece.type === 'b') && row === (piece.side === 'b' ? 0 : 7)) value -= 14;
-    score += sign * value;
+    if (piece.type === 'k') {
+      if (piece.side === 'w') wKing = index;
+      else bKing = index;
+      continue;
+    }
+    const sq = piece.side === 'w' ? index : (7 - Math.floor(index / 8)) * 8 + (index % 8);
+    const mat = botValues[piece.type];
+    const pos = botTables[piece.type][sq];
+    if (piece.side === 'b') {
+      bMat += mat;
+      if (piece.type === 'b') bBishops++;
+      score += mat + pos;
+    } else {
+      wMat += mat;
+      if (piece.type === 'b') wBishops++;
+      score -= mat + pos;
+    }
   }
+  const kingTable = wMat <= 1300 && bMat <= 1300 ? botTables.ke : botTables.k;
+  if (bKing >= 0) score += kingTable[(7 - Math.floor(bKing / 8)) * 8 + (bKing % 8)];
+  if (wKing >= 0) score -= kingTable[wKing];
+  if (bBishops >= 2) score += 28;
+  if (wBishops >= 2) score -= 28;
   return score;
 }
-function applyFast(board, move) {
-  const next = board.slice();
-  const moving = next[move.from];
-  next[move.from] = null;
-  next[move.to] = {...moving, fresh:false, type:move.promotion ? 'q' : moving.type};
-  if (move.captureAt !== undefined) next[move.captureAt] = null;
+function stepSearch(state, move) {
+  const board = state.board.slice();
+  const moving = board[move.from];
+  board[move.from] = null;
+  board[move.to] = {...moving, fresh:false, type:move.promotion ? 'q' : moving.type};
+  if (move.captureAt !== undefined) board[move.captureAt] = null;
   if (move.rook !== undefined) {
-    next[move.rookTo] = {...next[move.rook], fresh:false};
-    next[move.rook] = null;
+    board[move.rookTo] = {...board[move.rook], fresh:false};
+    board[move.rook] = null;
   }
-  return next;
+  return {
+    board,
+    turn: state.turn === 'w' ? 'b' : 'w',
+    ep: move.jump ? {to:(move.from + move.to) / 2, pawn:move.to} : null,
+    winner: null
+  };
+}
+function orderSearchMoves(board, moves) {
+  return moves.map(move => {
+    const captured = board[move.captureAt ?? move.to];
+    const moving = board[move.from];
+    let priority = captured ? (botValues[captured.type] * 10 - botValues[moving.type]) : 0;
+    if (move.promotion) priority += 800;
+    if (move.rook !== undefined) priority += 120;
+    return {move, priority};
+  }).sort((a, b) => b.priority - a.priority).map(entry => entry.move);
+}
+function quiesce(state, alpha, beta, maximizing, qDepth, deadline) {
+  const stand = evaluateBoard(state.board);
+  if (qDepth <= 0 || performance.now() > deadline) return stand;
+  if (maximizing) {
+    if (stand >= beta) return beta;
+    if (stand > alpha) alpha = stand;
+    const captures = orderSearchMoves(state.board, Rules.allMoves(state).filter(m => state.board[m.captureAt ?? m.to] || m.promotion));
+    for (const move of captures) {
+      const score = quiesce(stepSearch(state, move), alpha, beta, false, qDepth - 1, deadline);
+      if (score > alpha) alpha = score;
+      if (alpha >= beta) break;
+    }
+    return alpha;
+  }
+  if (stand <= alpha) return alpha;
+  if (stand < beta) beta = stand;
+  const captures = orderSearchMoves(state.board, Rules.allMoves(state).filter(m => state.board[m.captureAt ?? m.to] || m.promotion));
+  for (const move of captures) {
+    const score = quiesce(stepSearch(state, move), alpha, beta, true, qDepth - 1, deadline);
+    if (score < beta) beta = score;
+    if (alpha >= beta) break;
+  }
+  return beta;
+}
+function alphaBeta(state, depth, alpha, beta, maximizing, qDepth, deadline, stateOut) {
+  if (performance.now() > deadline) { stateOut.aborted = true; return 0; }
+  if (depth <= 0) return quiesce(state, alpha, beta, maximizing, qDepth, deadline);
+  const moves = orderSearchMoves(state.board, Rules.allMoves(state));
+  if (!moves.length) return Rules.inCheck(state) ? (maximizing ? -99000 - depth * 100 : 99000 + depth * 100) : 0;
+  if (maximizing) {
+    let best = -Infinity;
+    for (const move of moves) {
+      const val = alphaBeta(stepSearch(state, move), depth - 1, alpha, beta, false, qDepth, deadline, stateOut);
+      if (stateOut.aborted) return 0;
+      if (val > best) best = val;
+      if (best > alpha) alpha = best;
+      if (alpha >= beta) break;
+    }
+    return best;
+  }
+  let best = Infinity;
+  for (const move of moves) {
+    const val = alphaBeta(stepSearch(state, move), depth - 1, alpha, beta, true, qDepth, deadline, stateOut);
+    if (stateOut.aborted) return 0;
+    if (val < best) best = val;
+    if (best < beta) beta = best;
+    if (alpha >= beta) break;
+  }
+  return best;
+}
+function searchBestMove(depth, qDepth, jitter, deadline, preferredFirst) {
+  const ordered = orderSearchMoves(game.board, Rules.allMoves(game));
+  if (preferredFirst) {
+    const idx = ordered.findIndex(m => m.from === preferredFirst.from && m.to === preferredFirst.to && m.promotion === preferredFirst.promotion);
+    if (idx > 0) ordered.unshift(ordered.splice(idx, 1)[0]);
+  }
+  const stateOut = {aborted: false};
+  let bestMove = ordered[0] || null;
+  let bestScore = -Infinity;
+  for (const move of ordered) {
+    const base = alphaBeta(stepSearch(game, move), depth - 1, bestScore - jitter - 1, Infinity, false, qDepth, deadline, stateOut);
+    if (stateOut.aborted) return null;
+    const score = base + (jitter ? Math.random() * jitter : 0);
+    if (score > bestScore) { bestScore = score; bestMove = move; }
+  }
+  return bestMove;
 }
 function scoreEasy(move) {
   const capture = game.board[move.captureAt ?? move.to];
   return (botValues[capture?.type] ?? 0) * 0.35 + (move.promotion ? 120 : 0) + Math.random() * 240;
 }
-function scoreMedium(move) {
-  const position = structuredClone(game);
-  Rules.apply(position, move);
-  if (position.winner === 'b') return 1e6;
-  if (position.winner === 'draw') return 0;
-  const biggestThreat = Rules.allMoves(position).reduce((max, reply) => {
-    const threatened = position.board[reply.captureAt ?? reply.to];
-    return Math.max(max, botValues[threatened?.type] ?? 0);
-  }, 0);
-  return evaluateBoard(position.board) * 0.4 - biggestThreat * 0.85 + Math.random() * 30;
-}
-function scoreHard(move) {
-  const pos1 = structuredClone(game);
-  Rules.apply(pos1, move);
-  if (pos1.winner === 'b') return 1e6;
-  if (pos1.winner === 'draw') return 0;
-  const replies = Rules.allMoves(pos1);
-  let worst = Infinity;
-  for (const reply of replies) {
-    const captured = pos1.board[reply.captureAt ?? reply.to];
-    const sim = applyFast(pos1.board, reply);
-    const givesCheck = Rules.inCheck({board: sim, turn: 'w'}, 'b');
-    let evalScore = evaluateBoard(sim);
-    if (captured || givesCheck || reply.promotion) {
-      const pos2 = structuredClone(pos1);
-      Rules.apply(pos2, reply);
-      if (pos2.winner === 'w') return -1e6;
-      if (pos2.winner === 'draw') evalScore = 0;
-      else {
-        const bestRecapture = Rules.allMoves(pos2).reduce((best, r2) => {
-          const target = pos2.board[r2.captureAt ?? r2.to];
-          return Math.max(best, (botValues[target?.type] ?? 0) * 0.75);
-        }, 0);
-        evalScore = evaluateBoard(pos2.board) + bestRecapture - (givesCheck ? 25 : 0);
-      }
-    }
-    if (evalScore < worst) worst = evalScore;
-  }
-  return worst + (move.rook !== undefined ? 35 : 0) + Math.random() * 3;
-}
 function playBot() {
   if (!active || !botTurn()) return;
-  const scorer = level === 'easy' ? scoreEasy : level === 'hard' ? scoreHard : scoreMedium;
-  const ranked = Rules.allMoves(game).map(move => ({move, score: scorer(move)}));
-  ranked.sort((a, b) => b.score - a.score);
-  if (ranked.length) commit(ranked[0].move);
+  if (level === 'easy') {
+    const ranked = Rules.allMoves(game).map(move => ({move, score: scoreEasy(move)})).sort((a, b) => b.score - a.score);
+    if (ranked.length) commit(ranked[0].move);
+    return;
+  }
+  const startMs = performance.now();
+  const mediumMove = searchBestMove(2, 2, level === 'medium' ? 8 : 1, startMs + 500) || Rules.allMoves(game)[0];
+  if (level === 'medium') {
+    if (mediumMove) commit(mediumMove);
+    return;
+  }
+  const hardMove = searchBestMove(3, 2, 1, startMs + 950, mediumMove) || mediumMove;
+  if (hardMove) commit(hardMove);
 }
 function resetMatch(broadcast = false) {
   clearTimeout(botTimer);
   game = Rules.create();
+  captured = {w: [], b: []};
   clock = {w:matchTime,b:matchTime};
   selection = pending = null;
   if (victory.open) victory.close();
@@ -304,6 +402,13 @@ promotion.addEventListener('close', () => {
   if (move && ['q','r','b','n'].includes(promotion.returnValue)) commit(move,promotion.returnValue);
 });
 get('start').addEventListener('click',start);
+get('play-again').addEventListener('click',() => {
+  if (mode === 'room' && !roomConnected) {
+    victory.close();
+    return;
+  }
+  resetMatch(true);
+});
 const fullscreen = get('fullscreen');
 fullscreen.disabled = !document.fullscreenEnabled;
 fullscreen.addEventListener('click', async () => {
@@ -389,11 +494,12 @@ function bindConnection(conn) {
       roomConnected = true;
       setRoomState('Connected · You play White');
       resetMatch(false);
-      conn.send({type: 'sync', pace: matchTime / 60000, game, clock});
+      conn.send({type: 'sync', pace: matchTime / 60000, game, clock, captured});
     } else if (data.type === 'sync' && role === 'join') {
       roomConnected = true;
       matchTime = ([3, 5, 10].includes(data.pace) ? data.pace : 5) * 60000;
       game = data.game;
+      captured = data.captured || {w: [], b: []};
       clock = data.clock;
       selection = pending = null;
       get('moves').replaceChildren();

@@ -15,9 +15,9 @@
 <script defer src="install.js"></script>
 </head>
 <body>
-<header class="top"><div class="top-inner"><a class="brand" href="./"><span class="crest" aria-hidden="true">♞</span><span>Hex <i>&</i> Crown</span></a><a class="quiet lobby-button" href="lobby.html">Back to lobby</a></div></header>
+<header class="top"><div class="top-inner"><a class="brand" href="./"><span class="crest" aria-hidden="true">♞</span><span class="brand-copy"><span>Hex <i>&</i> Crown</span><small>Chess Arena</small></span></a><a class="quiet lobby-button" href="lobby.html">← Back to lobby</a></div></header>
 <main>
-<div class="intro"><div><p class="eyebrow">CHESS</p><h1>The Arena</h1><p>Play a timed chess match.</p></div><div class="board-actions"><button class="primary" id="start">Start match</button><button class="quiet" id="flip">↻ &nbsp; Flip board</button><button class="quiet" type="button" id="fullscreen">Fullscreen</button><span id="fullscreen-status" role="status"></span></div></div>
+<div class="arena-topbar">
 <section class="room-bar" id="room-bar" hidden aria-label="Custom room">
   <div class="room-info">
     <span class="room-label">Room code</span>
@@ -29,13 +29,28 @@
     <button class="quiet" type="button" id="copy-link">Copy invite link</button>
   </div>
 </section>
+<div class="board-actions"><button class="primary" id="start">Start match</button><button class="quiet" id="flip">↻ &nbsp; Flip board</button><button class="quiet" type="button" id="fullscreen">Fullscreen</button><span id="fullscreen-status" role="status"></span></div>
+</div>
 <div class="layout">
+<aside class="arena-left">
+  <section class="panel captured" aria-label="Captured pieces">
+    <div class="panel-heading"><h2>Captured</h2></div>
+    <div class="captured-group">
+      <div class="captured-label"><span>By White</span><span class="captured-adv" id="adv-w"></span></div>
+      <div class="captured-list" id="captured-by-w"></div>
+    </div>
+    <div class="captured-group">
+      <div class="captured-label"><span>By Black</span><span class="captured-adv" id="adv-b"></span></div>
+      <div class="captured-list" id="captured-by-b"></div>
+    </div>
+  </section>
+</aside>
 <section class="table" aria-label="Chess arena">
-<div id="black-seat" class="seat"><div><strong id="black-name">Black</strong></div><time id="black-clock">05:00</time></div>
+<div id="black-seat" class="seat"><span class="seat-badge b" aria-hidden="true">♚</span><div><strong id="black-name">Black</strong></div><time id="black-clock">10:00</time></div>
 <div id="board" class="board" aria-label="Chessboard"></div>
-<div id="white-seat" class="seat"><div><strong id="white-name">White</strong></div><time id="white-clock">05:00</time></div>
+<div id="white-seat" class="seat"><span class="seat-badge w" aria-hidden="true">♔</span><div><strong id="white-name">White</strong></div><time id="white-clock">10:00</time></div>
 </section>
-<aside>
+<aside class="arena-right">
 <section class="panel history"><div class="panel-heading"><h2>Move history</h2><button class="text-button" id="resign" disabled>Resign</button></div><ol id="moves"></ol></section>
 </aside>
 </div>
@@ -47,7 +62,10 @@
     <div class="victory-crown" aria-hidden="true">&#9819;</div>
     <h2 id="victory-title"></h2>
     <p id="victory-detail"></p>
-    <form method="dialog"><button class="quiet" autofocus>Back to board</button></form>
+    <div class="victory-actions">
+      <button class="primary" type="button" id="play-again" autofocus>New game</button>
+      <form method="dialog"><button class="quiet">Back to board</button></form>
+    </div>
   </div>
 </dialog>
 <dialog id="promotion" aria-labelledby="promotion-title">

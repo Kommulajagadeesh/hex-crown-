@@ -9,9 +9,9 @@
   overflow: hidden;
   min-height: 420px;
   padding: clamp(24px, 5vw, 48px);
-  border: 1px solid #628e7d80;
+  border: 1px solid #9f793888;
   border-radius: 18px;
-  background: linear-gradient(150deg, #14252b, #376763 55%, #1a2726);
+  background: linear-gradient(150deg, #0b2419, #1f5339 55%, #091911);
 }
 .lobby-art { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
 .lobby-stage {
@@ -20,18 +20,18 @@
   display: grid;
   place-items: center;
   perspective: 850px;
-  background: radial-gradient(ellipse at 57% 32%, #92bb9650, transparent 60%);
+  background: radial-gradient(ellipse at 57% 32%, #e7be6928, transparent 60%);
 }
 .lobby-board {
   position: relative;
   width: min(72%, 440px);
   aspect-ratio: 1;
-  border: 5px solid #c29a60;
+  border: 5px solid #c99945;
   border-radius: 3px;
   background:
     linear-gradient(135deg, #fff4cd36, transparent 55%, #03181b60),
-    repeating-conic-gradient(#97b5a1 0% 25%, #2a5653 0% 50%) 0 0 / 25% 25%;
-  box-shadow: 0 0 38px #060e0d80;
+    repeating-conic-gradient(#ebe1c3 0% 25%, #265c3e 0% 50%) 0 0 / 25% 25%;
+  box-shadow: 0 0 38px #040d0999;
   transform-style: preserve-3d;
   transform: translateY(14%) rotateX(54deg) rotateZ(-19deg);
 }
@@ -53,27 +53,10 @@
   transform-origin: left;
   transform: rotateY(90deg);
 }
-.lobby-piece {
-  position: absolute;
-  bottom: 50%;
-  font: clamp(4rem, 13vw, 10rem)/.87 'Segoe UI Symbol', serif;
-  transform-origin: bottom center;
-  transform: rotateZ(19deg) rotateX(-68deg);
-  text-shadow: 1px 1px #322d25, 3px 4px #322d25, 5px 8px 8px #081512b0;
-}
-.lobby-piece::after {
-  content: attr(data-symbol);
-  position: absolute;
-  inset: 0;
-  color: #fff9e825;
-  transform: translate(-1px, -2px);
-}
-.lobby-king { right: 21%; color: #f3c982; }
-.lobby-knight { bottom: 27%; left: 18%; color: #afd0c3; font-size: clamp(3.4rem, 10vw, 7.5rem); }
-.lobby-feature::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 30%, #0c1418 95%); }
-.lobby-feature h2 { font-size: clamp(2rem, 5vw, 3.6rem); }
-.lobby-feature p { color: #e2eae4; margin: 10px 0 0; line-height: 1.5; }
-.lobby-form { padding: clamp(18px, 3vw, 28px); border: 1px solid var(--line); border-radius: 18px; background: #162329; align-self: start; }
+.lobby-feature::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 30%, #071510 95%); }
+.lobby-feature h2 { font-size: clamp(2rem, 5vw, 3.6rem); color: #fbf0d3; }
+.lobby-feature p { color: #d5e3db; margin: 10px 0 0; line-height: 1.5; }
+.lobby-form { padding: clamp(18px, 3vw, 28px); border: 1px solid #9f793866; border-radius: 18px; background: linear-gradient(160deg, #0e251b, #07160f); align-self: start; box-shadow: 0 16px 40px #02080599; }
 .lobby-form fieldset { border: 0; padding: 0; margin: 0 0 20px; min-inline-size: 0; }
 .lobby-form legend { padding: 0; margin-bottom: 16px; font: 1.5rem Georgia, serif; }
 .lobby-mode { display: flex; gap: 12px; align-items: center; padding: 16px 12px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
@@ -117,7 +100,7 @@
   padding: 6px 10px;
   border: 1px solid var(--line);
   border-radius: 7px;
-  background: #10171c;
+  background: #07160f;
   color: #f9efdd;
   font: inherit;
   font-size: .85rem;
@@ -128,10 +111,10 @@
 .lobby-mode input { accent-color: var(--gold); margin: 0; }
 .lobby-mode small { display: block; margin-top: 4px; color: var(--muted); font-size: .875rem; }
 .lobby-form .button { width: 100%; font: inherit; font-weight: 750; white-space: normal; cursor: pointer; }
-.lobby-customize { margin-bottom: 20px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
+.lobby-customize { margin-bottom: 20px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #091b1380; }
 .lobby-customize summary { cursor: pointer; }
 .lobby-customize label { display: block; margin-top: 12px; color: var(--muted); font-size: .875rem; }
-.lobby-customize select { display: block; width: 100%; margin-top: 5px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: #10171c; color: #f9efdd; font: inherit; }
+.lobby-customize select { display: block; width: 100%; margin-top: 5px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: #07160f; color: #f9efdd; font: inherit; }
 @media (max-width: 720px) {
   .lobby-layout { grid-template-columns: 1fr; }
   .lobby-feature { min-height: 310px; }
