@@ -2,14 +2,16 @@
   "id": "./",
   "name": "Hex & Crown",
   "short_name": "Hex & Crown",
-  "description": "Play timed chess against a friend on the same device or against the computer.",
+  "description": "Play timed chess duels with a friend, against the computer, or across devices in a custom room.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0d1017",
-  "theme_color": "#0d1017",
+  "orientation": "any",
+  "background_color": "#071510",
+  "theme_color": "#071510",
+  "categories": ["games", "board"],
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
   ]
 }
