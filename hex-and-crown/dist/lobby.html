@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="lobby.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
+<script defer src="pieces.js"></script>
 <script defer src="install.js"></script>
 </head>
 <body class="lobby">
@@ -25,7 +26,20 @@
       <section class="lobby-feature" aria-labelledby="lobby-feature-title">
         <div class="lobby-art" aria-hidden="true">
           <div class="lobby-stage">
-            <div class="lobby-board"></div>
+            <div class="lobby-board" id="lobby-board">
+              <div class="lobby-piece-wrap lobby-piece-king" data-piece="k" data-side="w">
+                <span class="lobby-piece-shadow"></span>
+                <span class="lobby-piece-lift"><span class="lobby-piece-body"></span></span>
+              </div>
+              <div class="lobby-piece-wrap lobby-piece-knight" data-piece="n" data-side="w">
+                <span class="lobby-piece-shadow"></span>
+                <span class="lobby-piece-lift"><span class="lobby-piece-body"></span></span>
+              </div>
+              <div class="lobby-piece-wrap lobby-piece-queen" data-piece="q" data-side="b">
+                <span class="lobby-piece-shadow"></span>
+                <span class="lobby-piece-lift"><span class="lobby-piece-body"></span></span>
+              </div>
+            </div>
           </div>
         </div>
         <div class="lobby-feature-copy">
@@ -126,6 +140,12 @@
     const raw = codeInput.value.trim();
     const match = raw.match(/[?&]room=([a-z0-9]+)/i);
     codeInput.value = (match ? match[1] : raw).replace(/[^a-z0-9]/gi, '').toUpperCase().slice(0, 12);
+  });
+  window.addEventListener('DOMContentLoaded', () => {
+    if (typeof ChessPieces === 'undefined') return;
+    document.querySelectorAll('#lobby-board .lobby-piece-wrap').forEach(slot => {
+      slot.querySelector('.lobby-piece-body').innerHTML = ChessPieces.svg(slot.dataset.piece, slot.dataset.side, 'solid');
+    });
   });
   sync();
 })();

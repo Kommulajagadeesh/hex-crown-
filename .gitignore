@@ -1,0 +1,9 @@
+node_modules/
+**/node_modules/
+hex-and-crown/android/.gradle/
+hex-and-crown/android/build/
+hex-and-crown/android/app/build/
+hex-and-crown/android/local.properties
+hex-and-crown/android/capacitor-cordova-android-plugins/build/
+*.keystore
+*.jks

@@ -34,6 +34,7 @@
   box-shadow: 0 0 38px #040d0999;
   transform-style: preserve-3d;
   transform: translateY(14%) rotateX(54deg) rotateZ(-19deg);
+  animation: lobby-board-sway 10s ease-in-out infinite;
 }
 .lobby-board::before,
 .lobby-board::after {
@@ -52,6 +53,88 @@
   width: 18px;
   transform-origin: left;
   transform: rotateY(90deg);
+}
+.lobby-piece-wrap {
+  position: absolute;
+  width: 25%;
+  height: 25%;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.lobby-piece-shadow {
+  position: absolute;
+  inset: 30% 24% 22%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #020805d9, transparent 72%);
+  transform: translateZ(1px);
+}
+.lobby-piece-lift {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.lobby-piece-body {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 18%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  transform-origin: bottom center;
+  transform: rotateZ(19deg) rotateX(-54deg);
+  filter: drop-shadow(0 6px 8px #020805cc);
+}
+.lobby-piece-king { left: 50%; top: 25%; }
+.lobby-piece-knight {
+  left: 0%;
+  top: 50%;
+  animation: lobby-knight-move 9s ease-in-out infinite;
+}
+.lobby-piece-knight .lobby-piece-lift { animation: lobby-knight-lift 9s ease-in-out infinite; }
+.lobby-piece-knight .lobby-piece-shadow { animation: lobby-knight-shadow 9s ease-in-out infinite; }
+.lobby-piece-queen {
+  left: 25%;
+  top: 0%;
+  animation: lobby-queen-move 9s ease-in-out infinite;
+}
+.lobby-piece-queen .lobby-piece-lift { animation: lobby-queen-lift 9s ease-in-out infinite; }
+.lobby-piece-queen .lobby-piece-shadow { animation: lobby-queen-shadow 9s ease-in-out infinite; }
+@keyframes lobby-knight-move {
+  0%, 14% { left: 0%; top: 50%; }
+  28%, 48% { left: 50%; top: 75%; }
+  62%, 82% { left: 75%; top: 25%; }
+  96%, 100% { left: 0%; top: 50%; }
+}
+@keyframes lobby-knight-lift {
+  0%, 14%, 28%, 48%, 62%, 82%, 96%, 100% { transform: translateZ(2px); }
+  21%, 55%, 89% { transform: translateZ(46px); }
+}
+@keyframes lobby-knight-shadow {
+  0%, 14%, 28%, 48%, 62%, 82%, 96%, 100% { transform: translateZ(1px) scale(1); opacity: .95; }
+  21%, 55%, 89% { transform: translateZ(1px) scale(.62); opacity: .45; }
+}
+@keyframes lobby-queen-move {
+  0%, 40% { left: 25%; top: 0%; }
+  54%, 84% { left: 75%; top: 0%; }
+  98%, 100% { left: 25%; top: 0%; }
+}
+@keyframes lobby-queen-lift {
+  0%, 40%, 54%, 84%, 98%, 100% { transform: translateZ(2px); }
+  47%, 91% { transform: translateZ(22px); }
+}
+@keyframes lobby-queen-shadow {
+  0%, 40%, 54%, 84%, 98%, 100% { transform: translateZ(1px) scale(1); opacity: .95; }
+  47%, 91% { transform: translateZ(1px) scale(.76); opacity: .6; }
+}
+@keyframes lobby-board-sway {
+  50% { transform: translateY(11%) rotateX(50deg) rotateZ(-14deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lobby-board,
+  .lobby-piece-wrap,
+  .lobby-piece-lift,
+  .lobby-piece-shadow { animation: none !important; }
 }
 .lobby-feature::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 30%, #071510 95%); }
 .lobby-feature h2 { font-size: clamp(2rem, 5vw, 3.6rem); color: #fbf0d3; }

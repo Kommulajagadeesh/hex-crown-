@@ -27,6 +27,7 @@
   <div class="room-actions">
     <button class="quiet" type="button" id="copy-code">Copy code</button>
     <button class="quiet" type="button" id="copy-link">Copy invite link</button>
+    <button class="quiet" type="button" id="toggle-chat">Messages<span class="chat-badge" id="chat-badge" hidden>0</span></button>
   </div>
 </section>
 <div class="board-actions"><button class="primary" id="start">Start match</button><button class="quiet" id="flip">↻ &nbsp; Flip board</button><button class="quiet" type="button" id="fullscreen">Fullscreen</button><span id="fullscreen-status" role="status"></span></div>
@@ -52,6 +53,14 @@
 </section>
 <aside class="arena-right">
 <section class="panel history"><div class="panel-heading"><h2>Move history</h2><button class="text-button" id="resign" disabled>Resign</button></div><ol id="moves"></ol></section>
+<section class="panel chat" id="chat-panel" hidden aria-label="Room messages">
+  <div class="panel-heading"><h2>Messages</h2><button class="text-button" type="button" id="close-chat">Close</button></div>
+  <ul id="chat-log"></ul>
+  <form class="chat-form" id="chat-form">
+    <input type="text" id="chat-input" maxlength="60" placeholder="Send a short message…" autocomplete="off" disabled>
+    <button class="primary" type="submit" id="chat-send" disabled>Send</button>
+  </form>
+</section>
 </aside>
 </div>
 <p id="status" role="status">Start a match to play.</p>

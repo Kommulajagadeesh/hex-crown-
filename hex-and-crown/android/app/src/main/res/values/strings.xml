@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Hex &amp; Crown</string>
+    <string name="title_activity_main">Hex &amp; Crown</string>
+    <string name="package_name">com.kommulajagadeesh.hexcrown</string>
+    <string name="custom_url_scheme">com.kommulajagadeesh.hexcrown</string>
+</resources>

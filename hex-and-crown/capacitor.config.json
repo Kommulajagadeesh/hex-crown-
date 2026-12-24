@@ -1,0 +1,8 @@
+{
+  "appId": "com.kommulajagadeesh.hexcrown",
+  "appName": "Hex & Crown",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#071510"
+  }
+}

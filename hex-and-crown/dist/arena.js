@@ -177,7 +177,7 @@ function tick() {
   renderClocks();
   return true;
 }
-function animateMove(move, captureAt) {
+function animateMove(move, captureAt, duration = 420) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const squareAt = index => squares[flipped ? 63 - index : index];
   const slides = [[move.from, move.to]];
@@ -189,7 +189,7 @@ function animateMove(move, captureAt) {
     destination.querySelector('.piece').animate([
       {transform: 'translate(' + (origin.left - end.left) + 'px, ' + (origin.top - end.top) + 'px)'},
       {transform: 'translate(0, 0)'}
-    ], {duration: 420, easing: 'cubic-bezier(.2,.75,.3,1)'});
+    ], {duration, easing: 'cubic-bezier(.2,.75,.3,1)'});
   }
   if (captureAt !== null) {
     const effect = document.createElement('span');
@@ -200,6 +200,7 @@ function animateMove(move, captureAt) {
   }
 }
 function applyAndRecordMove(move, promote) {
+  const isBotMove = mode === 'cpu' && game.turn === 'b';
   const target = move.captureAt ?? move.to;
   const capturedPiece = game.board[target];
   const captureAt = capturedPiece ? target : null;
@@ -213,13 +214,13 @@ function applyAndRecordMove(move, promote) {
   selection = null;
   status = turnMessage();
   render();
-  animateMove(move, captureAt);
+  animateMove(move, captureAt, isBotMove ? 720 : 380);
 }
 function commit(move, promote) {
   if (!tick()) return;
   if (mode === 'room' && roomConn?.open) roomConn.send({type: 'move', move, promote, clock});
   applyAndRecordMove(move, promote);
-  if (botTurn()) botTimer = setTimeout(playBot, 800);
+  if (botTurn()) botTimer = setTimeout(playBot, 1500);
 }
 const botValues = {p:100,n:320,b:330,r:500,q:900,k:20000};
 const botTables = {
@@ -234,15 +235,23 @@ const botTables = {
 function evaluateBoard(board) {
   let score = 0, wMat = 0, bMat = 0, wBishops = 0, bBishops = 0;
   let wKing = -1, bKing = -1;
+  const wPawnsOnFile = Array(8).fill(0);
+  const bPawnsOnFile = Array(8).fill(0);
   for (let index = 0; index < 64; index++) {
     const piece = board[index];
     if (!piece) continue;
+    const col = index % 8;
+    const row = Math.floor(index / 8);
     if (piece.type === 'k') {
       if (piece.side === 'w') wKing = index;
       else bKing = index;
       continue;
     }
-    const sq = piece.side === 'w' ? index : (7 - Math.floor(index / 8)) * 8 + (index % 8);
+    if (piece.type === 'p') {
+      if (piece.side === 'w') wPawnsOnFile[col]++;
+      else bPawnsOnFile[col]++;
+    }
+    const sq = piece.side === 'w' ? index : (7 - row) * 8 + col;
     const mat = botValues[piece.type];
     const pos = botTables[piece.type][sq];
     if (piece.side === 'b') {
@@ -255,9 +264,32 @@ function evaluateBoard(board) {
       score -= mat + pos;
     }
   }
-  const kingTable = wMat <= 1300 && bMat <= 1300 ? botTables.ke : botTables.k;
-  if (bKing >= 0) score += kingTable[(7 - Math.floor(bKing / 8)) * 8 + (bKing % 8)];
-  if (wKing >= 0) score -= kingTable[wKing];
+  for (let col = 0; col < 8; col++) {
+    if (bPawnsOnFile[col] > 1) score -= 12 * (bPawnsOnFile[col] - 1);
+    if (wPawnsOnFile[col] > 1) score += 12 * (wPawnsOnFile[col] - 1);
+    if (bPawnsOnFile[col] && !wPawnsOnFile[col] && (col === 0 || !wPawnsOnFile[col - 1]) && (col === 7 || !wPawnsOnFile[col + 1])) score += 22;
+    if (wPawnsOnFile[col] && !bPawnsOnFile[col] && (col === 0 || !bPawnsOnFile[col - 1]) && (col === 7 || !bPawnsOnFile[col + 1])) score -= 22;
+  }
+  const endgame = wMat <= 1300 && bMat <= 1300;
+  const kingTable = endgame ? botTables.ke : botTables.k;
+  if (bKing >= 0) {
+    score += kingTable[(7 - Math.floor(bKing / 8)) * 8 + (bKing % 8)];
+    if (!endgame && Math.floor(bKing / 8) === 0) {
+      const kCol = bKing % 8;
+      for (const c of [kCol - 1, kCol, kCol + 1]) {
+        if (c >= 0 && c < 8 && board[8 + c]?.side === 'b' && board[8 + c]?.type === 'p') score += 12;
+      }
+    }
+  }
+  if (wKing >= 0) {
+    score -= kingTable[wKing];
+    if (!endgame && Math.floor(wKing / 8) === 7) {
+      const kCol = wKing % 8;
+      for (const c of [kCol - 1, kCol, kCol + 1]) {
+        if (c >= 0 && c < 8 && board[48 + c]?.side === 'w' && board[48 + c]?.type === 'p') score -= 12;
+      }
+    }
+  }
   if (bBishops >= 2) score += 28;
   if (wBishops >= 2) score -= 28;
   return score;
@@ -356,25 +388,37 @@ function searchBestMove(depth, qDepth, jitter, deadline, preferredFirst) {
   }
   return bestMove;
 }
-function scoreEasy(move) {
-  const capture = game.board[move.captureAt ?? move.to];
-  return (botValues[capture?.type] ?? 0) * 0.35 + (move.promotion ? 120 : 0) + Math.random() * 240;
+function pickEasyMove() {
+  const legal = Rules.allMoves(game);
+  if (!legal.length) return null;
+  const ranked = legal.map(move => {
+    const cap = game.board[move.captureAt ?? move.to];
+    const pos = stepSearch(game, move);
+    const hangs = Rules.allMoves(pos).some(r => (r.captureAt ?? r.to) === move.to);
+    let score = Math.random() * 140;
+    if (cap) score -= (botValues[cap.type] ?? 0) * 0.15;
+    if (hangs) score += 25;
+    return {move, score};
+  }).sort((a, b) => b.score - a.score);
+  const pool = ranked.slice(0, Math.min(5, ranked.length));
+  return pool[Math.floor(Math.random() * pool.length)].move;
 }
 function playBot() {
   if (!active || !botTurn()) return;
   if (level === 'easy') {
-    const ranked = Rules.allMoves(game).map(move => ({move, score: scoreEasy(move)})).sort((a, b) => b.score - a.score);
-    if (ranked.length) commit(ranked[0].move);
+    const move = pickEasyMove();
+    if (move) commit(move);
     return;
   }
   const startMs = performance.now();
-  const mediumMove = searchBestMove(2, 2, level === 'medium' ? 8 : 1, startMs + 500) || Rules.allMoves(game)[0];
+  const d2 = searchBestMove(2, 2, level === 'medium' ? 3 : 0, startMs + 450) || Rules.allMoves(game)[0];
+  const d3 = searchBestMove(3, 2, level === 'medium' ? 2 : 0, startMs + (level === 'medium' ? 650 : 900), d2) || d2;
   if (level === 'medium') {
-    if (mediumMove) commit(mediumMove);
+    if (d3) commit(d3);
     return;
   }
-  const hardMove = searchBestMove(3, 2, 1, startMs + 950, mediumMove) || mediumMove;
-  if (hardMove) commit(hardMove);
+  const d4 = searchBestMove(4, 2, 0, startMs + 1450, d3) || d3;
+  if (d4) commit(d4);
 }
 function resetMatch(broadcast = false) {
   clearTimeout(botTimer);
@@ -411,6 +455,7 @@ get('play-again').addEventListener('click',() => {
 });
 const fullscreen = get('fullscreen');
 fullscreen.disabled = !document.fullscreenEnabled;
+if (window.Capacitor?.isNativePlatform?.() || !document.fullscreenEnabled) fullscreen.hidden = true;
 fullscreen.addEventListener('click', async () => {
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
@@ -472,6 +517,37 @@ function roomPeerId(code) { return 'hexcrown-2026-' + code; }
 function setRoomState(text) {
   get('room-state').textContent = text;
 }
+let unreadChat = 0;
+function updateChatControls() {
+  const canSend = mode === 'room' && roomConnected;
+  get('chat-input').disabled = !canSend;
+  get('chat-send').disabled = !canSend;
+}
+function cleanChatText(raw) {
+  return String(raw || '').replace(/[^a-zA-Z0-9 .,!?'"()-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+}
+function appendChatMessage(sender, text, mine) {
+  const item = document.createElement('li');
+  if (mine) item.className = 'mine';
+  item.textContent = sender + ': ' + text;
+  const log = get('chat-log');
+  log.append(item);
+  log.scrollTop = log.scrollHeight;
+  if (!mine && get('chat-panel').hidden) {
+    unreadChat++;
+    const badge = get('chat-badge');
+    badge.textContent = String(unreadChat);
+    badge.hidden = false;
+  }
+}
+function setChatOpen(open) {
+  get('chat-panel').hidden = !open;
+  if (open) {
+    unreadChat = 0;
+    get('chat-badge').hidden = true;
+    if (!get('chat-input').disabled) get('chat-input').focus();
+  }
+}
 function bindConnection(conn) {
   roomConn = conn;
   let connectTimer;
@@ -492,11 +568,13 @@ function bindConnection(conn) {
     if (!data || typeof data !== 'object') return;
     if (data.type === 'hello' && role === 'host') {
       roomConnected = true;
+      updateChatControls();
       setRoomState('Connected · You play White');
       resetMatch(false);
       conn.send({type: 'sync', pace: matchTime / 60000, game, clock, captured});
     } else if (data.type === 'sync' && role === 'join') {
       roomConnected = true;
+      updateChatControls();
       matchTime = ([3, 5, 10].includes(data.pace) ? data.pace : 5) * 60000;
       game = data.game;
       captured = data.captured || {w: [], b: []};
@@ -523,12 +601,16 @@ function bindConnection(conn) {
     } else if (data.type === 'timeout' && data.winner) {
       clock[Rules.other(data.winner)] = 0;
       finish(sideName(data.winner) + ' wins on time.', data.winner, 'Time expired');
+    } else if (data.type === 'chat' && typeof data.text === 'string') {
+      const clean = cleanChatText(data.text);
+      if (clean) appendChatMessage('Opponent', clean, false);
     }
   });
   conn.on('close', () => {
     clearTimeout(connectTimer);
     roomConnected = false;
     active = false;
+    updateChatControls();
     setRoomState('Opponent disconnected');
     status = 'Opponent disconnected.';
     render();
@@ -552,6 +634,18 @@ async function initRoom() {
     invite.searchParams.set('role', 'join');
     invite.searchParams.set('room', roomCode);
     copyText(invite.toString(), get('copy-link'), 'Copy invite link');
+  });
+  get('toggle-chat').addEventListener('click', () => setChatOpen(get('chat-panel').hidden));
+  get('close-chat').addEventListener('click', () => setChatOpen(false));
+  get('chat-form').addEventListener('submit', event => {
+    event.preventDefault();
+    if (!roomConnected || !roomConn?.open) return;
+    const input = get('chat-input');
+    const clean = cleanChatText(input.value);
+    if (!clean) return;
+    roomConn.send({type: 'chat', text: clean});
+    appendChatMessage('You', clean, true);
+    input.value = '';
   });
   if (!roomCode) {
     setRoomState('Missing room code');
