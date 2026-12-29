@@ -83,7 +83,25 @@ function renderClocks() {
     get(id + '-clock').textContent = String(Math.floor(seconds / 60)).padStart(2,'0') + ':' + String(seconds % 60).padStart(2,'0');
   }
 }
+const gameMenu = get('game-menu');
+function setGameMenu(open) {
+  document.body.classList.toggle('menu-open', open);
+  gameMenu.setAttribute('aria-expanded', String(open));
+  gameMenu.textContent = open ? 'Back to game' : 'Menu';
+  window.scrollTo(0, 0);
+}
+gameMenu.addEventListener('click', () => setGameMenu(!document.body.classList.contains('menu-open')));
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && document.body.classList.contains('menu-open') && !get('room-menu').open) setGameMenu(false);
+});
+for (const id of ['flip', 'start', 'fullscreen']) {
+  get(id).addEventListener('click', () => setGameMenu(false));
+}
 function render() {
+  if (document.body.classList.toggle('playing', active) !== gameMenu.wasPlaying) {
+    gameMenu.wasPlaying = active;
+    setGameMenu(false);
+  }
   const targets = showLegalMoves && selection !== null ? Rules.moves(game, selection) : [];
   const checkedSide = (active || (game.winner && game.winner !== 'draw')) && Rules.inCheck(game) ? game.turn : null;
   for (let position = 0; position < 64; position++) {
@@ -469,6 +487,17 @@ document.addEventListener('fullscreenchange', () => {
   get('fullscreen-status').textContent = '';
 });
 get('flip').addEventListener('click',() => { flipped = !flipped; render(); });
+document.querySelectorAll('.panel-toggle').forEach(button => {
+  const panel = get(button.getAttribute('aria-controls'));
+  button.addEventListener('click', () => {
+    panel.hidden = !panel.hidden;
+    button.setAttribute('aria-expanded', String(!panel.hidden));
+    if (!panel.hidden && panel.id === 'history-panel') {
+      get('moves').scrollTop = get('moves').scrollHeight;
+    }
+  });
+});
+
 get('resign').addEventListener('click',() => {
   const side = mode === 'room' ? mySide : game.turn;
   if (confirm(sideName(side) + ' resigns?') && tick()) {
@@ -625,6 +654,17 @@ function syncRoomUrl() {
 }
 async function initRoom() {
   get('room-bar').hidden = false;
+  const menu = get('room-menu');
+  document.addEventListener('click', event => {
+    if (menu.open && !menu.contains(event.target)) menu.open = false;
+  });
+  document.addEventListener('keydown', event => {
+    if (menu.open && event.key === 'Escape') {
+      menu.open = false;
+      menu.querySelector('summary').focus();
+      event.stopImmediatePropagation();
+    }
+  }, true);
   get('room-code').textContent = roomCode || '------';
   if (role === 'host') syncRoomUrl();
   if (window.Capacitor?.isNativePlatform?.()) get('copy-link').style.display = 'none';

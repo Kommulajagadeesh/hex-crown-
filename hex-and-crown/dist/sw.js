@@ -1,5 +1,5 @@
 const prefix = 'hex-and-crown:';
-const cacheName = prefix + 'v38';
+const cacheName = prefix + 'v44';
 const files = [
   './index.html', './play.html', './privacy.html', './landing.css', './landing.js',
   './lobby.html', './lobby.css',

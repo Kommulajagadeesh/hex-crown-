@@ -45,7 +45,7 @@
         </div>
         <div class="lobby-feature-copy">
           <h2 id="lobby-feature-title">Enter the arena</h2>
-          <p>Choose an opponent, then set your clock and move hints.</p>
+          <p>Choose an opponent, then preview your board and pieces in Custom settings.</p>
         </div>
       </section>
       <form class="lobby-form" action="play.html" method="get">
@@ -82,25 +82,30 @@
           </div>
         </fieldset>
         <details class="lobby-customize">
-          <summary>Customize match</summary>
+          <summary>Custom settings</summary>
+          <div class="style-picker">
+            <div id="style-preview" role="img" aria-label="Board and piece preview"></div>
+            <div>
+              <label>Board color
+                <select name="theme">
+                  <option value="teal">Emerald</option>
+                  <option value="walnut">Walnut</option>
+                  <option value="slate">Slate blue</option>
+                </select>
+              </label>
+              <label>Piece style
+                <select name="pieces">
+                  <option value="solid">Solid</option>
+                  <option value="classic">Classic</option>
+                </select>
+              </label>
+            </div>
+          </div>
           <label>Time control
             <select name="pace">
               <option value="3">3 min</option>
               <option value="5">5 min</option>
               <option value="10" selected>10 min</option>
-            </select>
-          </label>
-          <label>Board colors
-            <select name="theme">
-              <option value="teal">Emerald</option>
-              <option value="walnut">Walnut</option>
-              <option value="slate">Slate blue</option>
-            </select>
-          </label>
-          <label>Piece style
-            <select name="pieces">
-              <option value="solid">Solid</option>
-              <option value="classic">Classic</option>
             </select>
           </label>
           <label>Move hints
@@ -142,11 +147,24 @@
     const match = raw.match(/[?&]room=([a-z0-9]+)/i);
     codeInput.value = (match ? match[1] : raw).replace(/[^a-z0-9]/gi, '').toUpperCase().slice(0, 12);
   });
+  function previewStyle() {
+    const preview = document.getElementById('style-preview');
+    const style = form.elements.pieces.value;
+    preview.dataset.theme = form.elements.theme.value;
+    preview.innerHTML = ['b', 'w'].map(side =>
+      ['r', 'n', 'q', 'k'].map(type =>
+        '<span>' + ChessPieces.svg(type, side, style) + '</span>'
+      ).join('')
+    ).join('');
+    document.querySelectorAll('#lobby-board .lobby-piece-wrap').forEach(slot => {
+      slot.querySelector('.lobby-piece-body').innerHTML = ChessPieces.svg(slot.dataset.piece, slot.dataset.side, style);
+    });
+  }
+  window.addEventListener('pageshow', previewStyle);
   window.addEventListener('DOMContentLoaded', () => {
     if (typeof ChessPieces === 'undefined') return;
-    document.querySelectorAll('#lobby-board .lobby-piece-wrap').forEach(slot => {
-      slot.querySelector('.lobby-piece-body').innerHTML = ChessPieces.svg(slot.dataset.piece, slot.dataset.side, 'solid');
-    });
+    previewStyle();
+    form.addEventListener('change', previewStyle);
   });
   sync();
 })();

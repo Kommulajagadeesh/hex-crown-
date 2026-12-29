@@ -16,26 +16,32 @@
 <script src="native.js"></script>
 </head>
 <body>
+<button type="button" id="game-menu" class="quiet" aria-expanded="false">Menu</button>
 <header class="top"><div class="top-inner"><a class="brand" href="./"><span class="crest" aria-hidden="true">♞</span><span class="brand-copy"><span>Hex <i>&</i> Crown</span><small>Chess Arena</small></span></a><a class="quiet lobby-button" href="lobby.html">← Back to lobby</a></div></header>
 <main>
 <div class="arena-topbar">
 <section class="room-bar" id="room-bar" hidden aria-label="Custom room">
-  <div class="room-info">
-    <span class="room-label">Room code</span>
-    <strong class="room-code" id="room-code">------</strong>
-    <span class="room-state" id="room-state">Connecting…</span>
-  </div>
-  <div class="room-actions">
-    <button class="quiet" type="button" id="copy-code">Copy code</button>
-    <button class="quiet" type="button" id="copy-link">Copy invite link</button>
-    <button class="quiet" type="button" id="toggle-chat">Messages<span class="chat-badge" id="chat-badge" hidden>0</span></button>
-  </div>
+  <details id="room-menu">
+    <summary class="quiet">Room</summary>
+    <div class="room-dropdown">
+      <div class="room-info">
+        <span class="room-label">Room code</span>
+        <strong class="room-code" id="room-code">------</strong>
+      </div>
+      <span class="room-state" id="room-state" role="status">Connecting?</span>
+      <div class="room-actions">
+        <button class="quiet" type="button" id="copy-code">Copy code</button>
+        <button class="quiet" type="button" id="copy-link">Copy invite link</button>
+      </div>
+    </div>
+  </details>
+  <button class="quiet" type="button" id="toggle-chat">Messages<span class="chat-badge" id="chat-badge" hidden>0</span></button>
 </section>
-<div class="board-actions"><button class="primary" id="start">Start match</button><button class="quiet" id="flip">↻ &nbsp; Flip board</button><button class="quiet" type="button" id="fullscreen">Fullscreen</button><span id="fullscreen-status" role="status"></span></div>
+<div class="board-actions"><button class="primary" id="start">Start match</button><button class="quiet" id="flip">↻ &nbsp; Flip board</button><button class="quiet panel-toggle" type="button" aria-expanded="false" aria-controls="captured-panel">Captured</button><button class="quiet panel-toggle" type="button" aria-expanded="false" aria-controls="history-panel">History</button><button class="quiet" type="button" id="fullscreen">Fullscreen</button><span id="fullscreen-status" role="status"></span></div>
 </div>
 <div class="layout">
 <aside class="arena-left">
-  <section class="panel captured" aria-label="Captured pieces">
+  <section class="panel captured" id="captured-panel" hidden aria-label="Captured pieces">
     <div class="panel-heading"><h2>Captured</h2></div>
     <div class="captured-group">
       <div class="captured-label"><span>By White</span><span class="captured-adv" id="adv-w"></span></div>
@@ -53,7 +59,7 @@
 <div id="white-seat" class="seat"><span class="seat-badge w" aria-hidden="true">♔</span><div><strong id="white-name">White</strong></div><time id="white-clock">10:00</time></div>
 </section>
 <aside class="arena-right">
-<section class="panel history"><div class="panel-heading"><h2>Move history</h2><button class="text-button" id="resign" disabled>Resign</button></div><ol id="moves"></ol></section>
+<section class="panel history" id="history-panel" hidden><div class="panel-heading"><h2>Move history</h2><button class="text-button" id="resign" disabled>Resign</button></div><ol id="moves"></ol></section>
 <section class="panel chat" id="chat-panel" hidden aria-label="Room messages">
   <div class="panel-heading"><h2>Messages</h2><button class="text-button" type="button" id="close-chat">Close</button></div>
   <ul id="chat-log"></ul>
