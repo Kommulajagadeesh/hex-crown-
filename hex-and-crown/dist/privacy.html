@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="landing.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
+<script src="native.js"></script>
 </head>
 <body>
 <header class="top"><div class="shell nav">
@@ -28,11 +29,16 @@
   </article>
   <article>
     <h3>Custom Room Play</h3>
-    <p>When you create or join a Custom room, temporary 6-character room codes are used with peer-to-peer WebRTC signaling (PeerJS) to sync moves and timers between the two devices. No personal profiles or match histories are stored.</p>
+    <p>When you create or join a room, the game loads PeerJS from jsDelivr or unpkg. PeerJS Cloud uses room identifiers and connection details to introduce players. Google STUN servers help devices connect. These services receive network information such as your IP address and may keep technical logs under their own policies.</p>
+    <p>WebRTC sends moves, clocks, game state and any chat messages to the other player over an encrypted connection. Your opponent may see your IP address and can save messages. Only share room codes with people you trust. We do not archive room chats or matches. Leave the room to end the session.</p>
   </article>
   <article>
     <h3>Offline Caching</h3>
-    <p>Static game files are cached locally on your device via standard browser Service Worker storage so the game loads quickly and works offline.</p>
+    <p>Android includes the game files in the app. The website caches files in your browser. Clear site data or uninstall the app to remove local files.</p>
+  </article>
+  <article>
+    <h3>Privacy questions</h3>
+    <p>Email <a href="mailto:jagadeeshkommula13@gmail.com">jagadeeshkommula13@gmail.com</a> for privacy or deletion requests. We use your email and message to respond. Please avoid sending sensitive information.</p>
   </article>
 </div>
 </main>

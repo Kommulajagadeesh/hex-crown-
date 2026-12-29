@@ -1,9 +1,9 @@
 const prefix = 'hex-and-crown:';
-const cacheName = prefix + 'v37';
+const cacheName = prefix + 'v38';
 const files = [
   './index.html', './play.html', './privacy.html', './landing.css', './landing.js',
   './lobby.html', './lobby.css',
-  './arena.css', './arena.js', './pieces.js', './rules.js', './install.js',
+  './arena.css', './arena.js', './pieces.js', './rules.js', './install.js', './native.js', './native.css',
   './manifest.webmanifest', './icon-192.png', './icon-512.png'
 ];
 const scope = self.registration.scope;

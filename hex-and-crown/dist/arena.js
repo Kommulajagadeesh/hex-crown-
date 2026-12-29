@@ -627,6 +627,7 @@ async function initRoom() {
   get('room-bar').hidden = false;
   get('room-code').textContent = roomCode || '------';
   if (role === 'host') syncRoomUrl();
+  if (window.Capacitor?.isNativePlatform?.()) get('copy-link').style.display = 'none';
   get('copy-code').addEventListener('click', () => copyText(roomCode, get('copy-code'), 'Copy code'));
   get('copy-link').addEventListener('click', () => {
     const invite = new URL(window.location.href);

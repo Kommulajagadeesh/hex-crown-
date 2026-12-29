@@ -8,6 +8,9 @@ on:
       - ".github/workflows/android.yml"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -21,7 +24,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: "npm"
           cache-dependency-path: hex-and-crown/package-lock.json
 
@@ -30,6 +33,9 @@ jobs:
         with:
           distribution: "temurin"
           java-version: "21"
+
+      - name: Install Android platform
+        run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
 
       - name: Install dependencies and sync Capacitor
         run: |
@@ -53,7 +59,16 @@ jobs:
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug bundleRelease
+          ./gradlew :app:assembleDebug
+          if [ -n "$KEYSTORE_FILE" ]; then
+            : "${KEYSTORE_PASSWORD:?Missing keystore password}" "${KEY_ALIAS:?Missing alias}" "${KEY_PASSWORD:?Missing key password}"
+            ./gradlew :app:bundleRelease
+            bundle=app/build/outputs/bundle/release/app-release.aab
+            jarsigner -verify "$bundle" | grep -F 'jar verified.'
+            echo "SIGNED_BUNDLE=true" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Debug APK only. Configure the four Android signing secrets to generate a signed AAB."
+          fi
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
@@ -62,7 +77,9 @@ jobs:
           path: hex-and-crown/android/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload Release AAB
+        if: env.SIGNED_BUNDLE == 'true'
         uses: actions/upload-artifact@v4
         with:
+          if-no-files-found: error
           name: hex-and-crown-release-aab
           path: hex-and-crown/android/app/build/outputs/bundle/release/*.aab

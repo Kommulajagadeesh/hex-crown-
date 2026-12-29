@@ -7,3 +7,7 @@ hex-and-crown/android/local.properties
 hex-and-crown/android/capacitor-cordova-android-plugins/build/
 *.keystore
 *.jks
+*.p12
+*.dpapi
+*.aab
+*.apk

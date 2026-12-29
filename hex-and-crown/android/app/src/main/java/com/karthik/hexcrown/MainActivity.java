@@ -1,4 +1,4 @@
-package com.kommulajagadeesh.hexcrown;
+package com.karthik.hexcrown;
 
 import com.getcapacitor.BridgeActivity;
 

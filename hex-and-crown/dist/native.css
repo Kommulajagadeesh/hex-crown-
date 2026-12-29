@@ -1,0 +1,50 @@
+﻿/* Loaded only inside the Capacitor app. */
+body { padding-top: env(safe-area-inset-top); }
+body:has(.app-tabs) { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+.app-tabs {
+  position: fixed; inset: auto 0 0; z-index: 10;
+  display: flex; justify-content: space-evenly;
+  background: #081b14; border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.app-tabs a {
+  flex: 1; max-width: 200px; padding: 8px 0 10px;
+  text-align: center; font: 600 13px system-ui; color: var(--muted);
+}
+.app-tabs span { display: block; font: 24px Georgia; }
+.app-tabs [aria-current] {
+  color: var(--gold); box-shadow: inset 0 2px;
+  background: linear-gradient(#ebc26b15, transparent);
+}
+.guide .hero, .guide .closing, .guide .footer, .guide .nav > :not(.brand),
+.lobby .lobby-feature { display: none; }
+.guide .rules { grid-template-columns: 1fr; }
+.guide #rules { padding-block: 24px; }
+.nav { justify-content: center; min-height: 56px; }
+html:has(body.lobby), body.lobby { height: auto; overflow: visible; }
+body.lobby { min-height: 100dvh; }
+.lobby .shell, .guide .shell { width: min(540px, 92%); }
+.lobby .lobby-main { padding: 24px 0; display: block; overflow: visible; }
+.lobby-main .shell, .lobby .lobby-layout { display: block; height: auto; }
+.lobby .lobby-main h1 { font-size: 2rem; margin-bottom: 18px; }
+.lobby .lobby-form { background: none; padding: 0; border: none; box-shadow: none; overflow: visible; }
+.lobby-form legend { color: var(--muted); font: 600 14px system-ui; }
+.lobby-form .lobby-mode {
+  display: flex; align-items: center; gap: 14px; padding: 14px;
+  border: 1px solid #345144; background: #10271e; border-radius: 14px;
+}
+.lobby-mode:has(input:checked) { border-color: var(--gold); background: #263323; }
+.lobby-mode input { width: 19px; height: 19px; flex: none; }
+.lobby-mode small { display: block; margin-top: 3px; color: var(--muted); }
+.lobby-levels label, .lobby-form select, .lobby-form .button, .board-actions button { min-height: 48px; }
+@media (max-width: 760px) {
+  body:has(.arena-topbar) main { padding: 10px 8px calc(16px + env(safe-area-inset-bottom)); }
+  .layout { gap: 12px; }
+  .layout .table { grid-row: 1; width: 100%; }
+  .arena-left { order: 2; }
+  .arena-topbar { flex-direction: column; align-items: stretch; }
+  .board-actions { width: 100%; margin: 0; }
+  .board-actions button { flex: 1; }
+  .top-inner .brand-copy small { display: none; }
+  .panel.history, .panel.captured { padding: 12px; }
+}
